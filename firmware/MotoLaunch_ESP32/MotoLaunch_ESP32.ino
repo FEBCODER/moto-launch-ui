@@ -214,7 +214,9 @@ void setup() {
   Serial.println(F("=== Moto-Launch Pro Set 1 | Local Read-Only Bridge ==="));
   Serial.print(F("AP:      ")); Serial.println(AP_SSID);
   Serial.print(F("IP:      ")); Serial.println(WiFi.softAPIP());
-  Serial.println(F("Website: http://192.168.4.1  (LittleFS: ") + String(fsOk ? "OK" : "MISSING") + F(")"));
+  Serial.print(F("Website: http://192.168.4.1  (LittleFS: "));
+  Serial.print(fsOk ? F("OK") : F("MISSING"));
+  Serial.println(F(")"));
   Serial.println(F("Status:  http://192.168.4.1/status"));
   Serial.println(F("READ-ONLY — relays forced OFF, no ignition or launch control"));
 }
