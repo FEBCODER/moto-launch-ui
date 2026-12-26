@@ -30,6 +30,7 @@
   <script defer src="js/logs.js"></script>
   <script defer src="js/device.js"></script>
   <script defer src="js/settings-page.js"></script>
+  <script defer src="js/device-link.js"></script>
   <script defer src="js/app.js"></script>
 </head>
 <body>
@@ -131,6 +132,30 @@
 
           <div class="card">
             <div class="card-header">
+              <div class="card-title">ESP32 device link (read-only)</div>
+            </div>
+            <div class="stat">
+              <div class="stat-label">Connection</div>
+              <div class="stat-value font-mono" id="device-link-state" style="font-size:var(--text-sm)">OFFLINE</div>
+            </div>
+            <div class="stat" style="margin-top:var(--space-3)">
+              <div class="stat-label">Device RPM (real)</div>
+              <div class="stat-value font-mono unavailable" id="device-link-rpm">--</div>
+              <div class="stat-unit" id="device-link-source">UNAVAILABLE</div>
+            </div>
+            <div class="stat" style="margin-top:var(--space-3)">
+              <div class="stat-label">Endpoint / last update</div>
+              <div class="stat-unit font-mono"><span id="device-link-endpoint">--</span> &bull; <span id="device-link-updated">--</span></div>
+            </div>
+            <p class="text-xs text-muted" id="device-link-error" style="margin-top:var(--space-2)"></p>
+            <div class="btn-group" style="margin-top:var(--space-3)">
+              <button class="btn btn-outline btn-sm" data-device-probe aria-label="Probe ESP32 read-only endpoints">Probe device</button>
+            </div>
+            <div class="card-footer">Read-only GET only. No hardware commands.</div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
               <div class="card-title">Feature information</div>
             </div>
             <div class="features-grid">
@@ -227,6 +252,18 @@
 
           <div class="card">
             <div class="card-header">
+              <div class="card-title">Device RPM (read-only)</div>
+            </div>
+            <div class="stat">
+              <div class="stat-label">Real ESP32 reading</div>
+              <div class="stat-value font-mono unavailable" id="monitor-device-rpm">--</div>
+              <div class="stat-unit font-mono" id="monitor-device-source">UNAVAILABLE</div>
+            </div>
+            <div class="card-footer">Separate from simulated telemetry above.</div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
               <div class="card-title">Data source</div>
             </div>
             <div class="stat">
@@ -291,6 +328,28 @@
               <div class="card-title">Browser</div>
             </div>
             <div id="device-browser"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Diagnostic link</div>
+            </div>
+            <div class="device-detail">
+              <div class="detail-label">Website hosting context</div>
+              <div class="detail-value" id="device-link-hosting">--</div>
+            </div>
+            <div class="device-detail" style="margin-top:var(--space-3)">
+              <div class="detail-label">Connection state</div>
+              <div class="detail-value unavailable" data-device-link-state>OFFLINE</div>
+            </div>
+            <div class="device-detail" style="margin-top:var(--space-3)">
+              <div class="detail-label">Networking behavior</div>
+              <div class="detail-value" id="device-link-note" style="font-family:var(--font-body);font-size:var(--text-sm);line-height:1.6"></div>
+            </div>
+            <div class="btn-group" style="margin-top:var(--space-4)">
+              <button class="btn btn-outline btn-sm" data-device-probe aria-label="Probe ESP32 read-only endpoints">Probe device</button>
+            </div>
+            <div class="card-footer">Compatible read-only endpoints: /status (legacy), /api/status (diagnostic sketch).</div>
           </div>
 
           <div class="card">

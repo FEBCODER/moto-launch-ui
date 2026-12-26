@@ -66,6 +66,7 @@ moto-launch-ui/
 │   ├── simulation.js      # Simulated RPM data (no hardware)
 │   ├── settings.js        # Website preferences (LocalStorage)
 │   ├── toast.js           # Toast notifications
+│   ├── device-link.js     # Read-only ESP32 diagnostic link (auto-detect)
 │   ├── overview.js        # Overview page controller
 │   ├── monitor.js         # Monitor page controller
 │   ├── logs.js            # Data Log page controller
@@ -75,11 +76,16 @@ moto-launch-ui/
 │   ├── icons/
 │   └── images/
 └── firmware/
+    ├── legacy/
+    │   ├── original-firmware/
+    │   │   └── MotoLaunchPro_Bench.ino   # Unchanged v3 bench firmware
+    │   └── HARDWARE_CONTROL_REVIEW.md    # Qualified-review documentation
     └── MotoLaunch_ESP32/
         └── MotoLaunch_ESP32.ino   # Optional read-only ESP32 diagnostic sketch
 ```
 
-The website and firmware are **completely separate**. The website never connects to the ESP32 automatically; the firmware is an optional standalone diagnostic demo.
+The website and firmware are kept separate. The modern website never sends
+control, tuning, relay, ignition, or launch commands.
 
 ## Local testing
 
@@ -161,7 +167,58 @@ Example `/api/status` response:
    - Open `http://192.168.4.1` for the read-only dashboard, or `http://192.168.4.1/api/status` for JSON.
 8. **Customize (optional):** edit `AP_SSID` and `AP_PASSWORD` near the top of the `.ino` file (WPA2 password must be at least 8 characters).
 
-**Note:** Keep the website (`index.html`, `css/`, `js/`) and firmware separate. The GitHub Pages website remains a static, offline-first prototype and does not connect to the ESP32.
+## Existing system compatibility audit
+
+The original system is preserved under `firmware/legacy/original-firmware/MotoLaunchPro_Bench.ino`
+("MOTO-LAUNCH PRO (SET 1) — BENCH-TEST FIRMWARE v3"), copied **verbatim** from
+the original source (SHA-256 `B014842D579005E3896ED6C119DA298B53A861EB9D669500FB9AADABC9321330`).
+Empty `v2\v2.ino` and `v1dashboard\v1dashboard.ino` files also exist outside this repository.
+No `.h`, `.cpp`, `platformio.ini`, or `sketch.yaml` files exist.
+
+| Area | Original system (`MotoLaunchPro_Bench.ino`) | Modern diagnostic sketch (`MotoLaunch_ESP32.ino`) |
+|---|---|---|
+| Board | ESP32 development module (Arduino IDE, ESP32 Dev Module assumed) | ESP32 Dev Module |
+| Dependencies | ESP32 core built-ins only: `WiFi.h`, `WebServer.h`, `Preferences.h` | ESP32 core built-ins only: `WiFi.h`, `WebServer.h` |
+| Wi-Fi AP | `QuickShifter_Pro` / `12345678`, default `192.168.4.1` | `MotoLaunch-Pro-Set1` / `moto12345`, `192.168.4.1` |
+| Read-only endpoint | `GET /status` → `{rpm, cutting, armed, safe, launchBtn}` (real PC817 RPM) | `GET /api/status` → device status + `SIMULATED` RPM |
+| Control endpoints | `/save`, `/test`, `/launch_test`, `/audible`, `/safe`, `/stop` | None (non-GET returns 405) |
+| GPIO | 16/17 relays, 26 shift, 25 launch, 27 PC817 pulser | None configured |
+
+Hardware-control behavior, GPIO assignments, and NVS tuning parameters of the
+original firmware are documented separately in
+`firmware/legacy/HARDWARE_CONTROL_REVIEW.md` for qualified review only. None of
+those capabilities are implemented or activated in the modern website or the
+new diagnostic sketch.
+
+### Compatibility notes
+
+- Both firmwares use AP IP `192.168.4.1` and port 80; they cannot run on the
+  same ESP32 simultaneously.
+- `/status` and `/api/status` have different JSON schemas; the website
+  auto-detects both by response shape.
+- Legacy firmware sends no CORS headers. A page on GitHub Pages (`https://…`)
+  cannot fetch a local ESP32 AP (`http://192.168.4.1`) because browsers block
+  both cross-origin requests and HTTPS→HTTP mixed content.
+
+## Read-only ESP32 device integration
+
+`js/device-link.js` adds optional, strictly read-only diagnostic connectivity:
+
+- **Auto-detect:** tries `GET /status` (legacy) first, then `GET /api/status`
+  (new diagnostic sketch). No other endpoints are ever requested.
+- **Real vs simulated separation:** real PC817 RPM from legacy `/status` is
+  shown as `Device RPM (real)` with source `DEVICE (/status)`; the tachometer
+  and history chart remain explicitly `SIMULATED` and never mix with device data.
+- **Accurate connection states:** `OFFLINE` when hosted on GitHub Pages or
+  `file://`; `CONNECTED` only when actually served by the ESP32 AP
+  (`http://192.168.4.1`); `BLOCKED` with an explanatory message when a manual
+  probe from localhost hits CORS / mixed-content restrictions.
+- **Offline handling:** all device readings show `--` when unavailable; no
+  invented values, no fake connection indicator.
+
+To see real device data, upload the modern website files into the ESP32 web
+server (or serve them alongside `/status`) and connect to the ESP32 Wi-Fi AP.
+On GitHub Pages, the site remains a standalone offline-first preview.
 
 ## GitHub Pages deployment
 
@@ -200,22 +257,24 @@ Then enable GitHub Pages in the repository settings as described above.
 
 ## Simulation disclaimer
 
-All RPM, gauge, chart, and session data is **simulated** in both the website and
-the optional ESP32 sketch. Neither component:
+The website's tachometer, history graphs, and session data are **simulated**.
+The optional read-only device link can display an ESP32's `Device RPM (real)`
+when served same-origin by the legacy firmware, but the website:
 
-- Connects to a motorcycle or reads real vehicle sensors.
-- Implements ignition control.
-- Implements launch control logic.
-- Sends hardware-changing commands or relay activation.
-- Invents unavailable sensor values; they display as `--`.
-
-The website itself does **not** connect to an ESP32. The firmware is a separate
-read-only diagnostic demo.
+- Never connects to a motorcycle or reads real vehicle sensors directly.
+- Never implements ignition control or launch control logic.
+- Never sends hardware-changing commands, tuning parameters, or relay activation.
+- Never invents unavailable sensor values; they display as `--`.
+- Preserves the original bench firmware unchanged and documents its
+  hardware-control behavior separately for qualified review.
 
 ## Current limitations
 
-- Data is simulated only; no real telemetry.
-- The ESP32 sketch runs as a standalone access point; it is not yet linked to the website.
+- GitHub Pages and local ESP32 AP networking are not identical: GitHub Pages
+  cannot fetch `http://192.168.4.1` due to CORS and mixed-content rules.
+- The read-only device link requires the website to be served by the ESP32
+  itself (same-origin) to display real `/status` RPM.
+- The `MotoLaunch_ESP32.ino` diagnostic sketch uses simulated RPM only.
 - Session history and preferences persist only in the browser's LocalStorage (clearing site data removes them).
 - CSV export contains simulated samples only.
 - No user accounts or cloud sync.

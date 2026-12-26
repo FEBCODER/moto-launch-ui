@@ -27,10 +27,15 @@ window.MotoLaunchApp = {
       // Simulation starts stopped by default; user starts it from UI.
     }
 
-    // 5. Initialise page modules
+    // 5. Initialise read-only ESP32 device link
+    if (window.MotoLaunchDeviceLink) {
+      window.MotoLaunchDeviceLink.init();
+    }
+
+    // 6. Initialise page modules
     initPageModules();
 
-    // 6. Announce ready
+    // 7. Announce ready
     announce('Moto-Launch Pro dashboard loaded. Simulated data only.');
   },
 };
