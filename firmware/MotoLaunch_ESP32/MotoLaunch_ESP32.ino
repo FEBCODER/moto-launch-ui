@@ -20,7 +20,7 @@
   Board:  ESP32 Dev Module (Arduino IDE, ESP32 Arduino core by Espressif)
   AP:     QuickShifter_Pro / 12345678  ->  192.168.4.1
   Read:   GET /status  (v3-compatible) and GET /api/status (extended)
-  Site:   GET /        (LittleFS data/ folder)
+  Site:   GET /        (website embedded in flash — single upload, no LittleFS needed)
   Portal: Captive portal — phones auto-open http://192.168.4.1 on joining Wi-Fi
   ============================================================================
 */
@@ -33,7 +33,7 @@
 #include <WiFi.h>
 #include <WebServer.h>
 #include <DNSServer.h>
-#include <LittleFS.h>
+#include "website_data.h"
 
 // ---------------------------------------------------------------------------
 // Preserved identity & Wi-Fi configuration (from original v3 firmware)
@@ -90,42 +90,22 @@ void IRAM_ATTR onPulserPulse() {
 }
 
 // ---------------------------------------------------------------------------
-// Static website serving from LittleFS
+// Website serving — embedded in flash (website_data.h), no filesystem needed
 // ---------------------------------------------------------------------------
-const char* contentTypeFor(const String& path) {
-  if (path.endsWith(".html") || path == "/") return "text/html";
-  if (path.endsWith(".css"))  return "text/css";
-  if (path.endsWith(".js"))   return "application/javascript";
-  if (path.endsWith(".png"))  return "image/png";
-  if (path.endsWith(".jpg") || path.endsWith(".jpeg")) return "image/jpeg";
-  if (path.endsWith(".svg"))  return "image/svg+xml";
-  if (path.endsWith(".ico"))  return "image/x-icon";
-  if (path.endsWith(".json")) return "application/json";
-  if (path.endsWith(".txt"))  return "text/plain";
-  return "application/octet-stream";
-}
-
 void serveStatic(const String& uri) {
-  String path = (uri == "/") ? "/index.html" : uri;
+  const char* path = (uri == "/") ? "/index.html" : uri.c_str();
 
-  // Basic sanitization against path traversal
-  if (path.length() > 128 || path.indexOf("..") >= 0 || path[0] != '/') {
-    server.send(400, "text/plain", "Bad request");
-    return;
+  for (size_t i = 0; i < WEB_ASSET_COUNT; i++) {
+    if (strcmp_P(WEB_ASSETS[i].path, path) == 0) {
+      server.sendHeader("Cache-Control", "no-cache");
+      server.send_P(200, WEB_ASSETS[i].type,
+                    reinterpret_cast<PGM_P>(WEB_ASSETS[i].data),
+                    WEB_ASSETS[i].len);
+      return;
+    }
   }
 
-  if (!LittleFS.exists(path)) {
-    server.send(404, "text/plain", "Not found — upload the website files to LittleFS (data/ folder)");
-    return;
-  }
-
-  File file = LittleFS.open(path, "r");
-  if (!file) {
-    server.send(500, "text/plain", "Unable to open file");
-    return;
-  }
-  server.streamFile(file, contentTypeFor(path));
-  file.close();
+  server.send(404, "text/plain", "Not found");
 }
 
 // ---------------------------------------------------------------------------
@@ -216,11 +196,6 @@ void setup() {
   pinMode(PIN_PULSER,    INPUT_PULLUP);
   attachInterrupt(digitalPinToInterrupt(PIN_PULSER), onPulserPulse, FALLING);
 
-  bool fsOk = LittleFS.begin(false);
-  if (!fsOk) {
-    Serial.println(F("[WARN] LittleFS mount failed — upload website via Tools > ESP32 LittleFS Uploader"));
-  }
-
   WiFi.mode(WIFI_AP);
   WiFi.softAPConfig(AP_IP, AP_GATEWAY, AP_SUBNET);
   WiFi.softAP(AP_SSID, AP_PASSWORD);
@@ -248,9 +223,7 @@ void setup() {
   Serial.println(F("=== Moto-Launch Pro Set 1 | Local Read-Only Bridge ==="));
   Serial.print(F("AP:      ")); Serial.println(AP_SSID);
   Serial.print(F("IP:      ")); Serial.println(WiFi.softAPIP());
-  Serial.print(F("Website: http://192.168.4.1  (LittleFS: "));
-  Serial.print(fsOk ? F("OK") : F("MISSING"));
-  Serial.println(F(")"));
+  Serial.println(F("Website: http://192.168.4.1  (embedded in flash)"));
   Serial.print(F("Portal:  ")); Serial.println(dnsOk ? F("ACTIVE (auto-open)") : F("FAILED"));
   Serial.println(F("Status:  http://192.168.4.1/status"));
   Serial.println(F("READ-ONLY — relays forced OFF, no ignition or launch control"));

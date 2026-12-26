@@ -81,12 +81,15 @@ moto-launch-ui/
     │   │   └── MotoLaunchPro_Bench.ino   # Unchanged v3 bench firmware
     │   └── HARDWARE_CONTROL_REVIEW.md    # Qualified-review documentation
     └── MotoLaunch_ESP32/
-        ├── MotoLaunch_ESP32.ino   # Derived read-only local bridge (serves website + /status)
-        └── data/                  # LittleFS deployment copy of the website
+        ├── MotoLaunch_ESP32.ino   # Derived read-only local bridge (captive portal + /status)
+        ├── website_data.h         # Auto-generated website embedded in flash
+        └── data/                  # Optional reference copy of the website
             ├── index.html
             ├── css/
             ├── js/
             └── assets/images/
+└── tools/
+    └── build_website_header.py    # Regenerates website_data.h from root website
 ```
 
 The website and firmware are kept separate. The modern website never sends
@@ -136,7 +139,7 @@ The original v3 firmware remains **unchanged** at
 - Preserved GPIO inputs: `27` PC817 pulser (FALLING ISR), `26` shift switch, `25` 2-step button (all read-only)
 - `GET /status` — **v3-compatible**: `{"rpm":…,"cutting":0,"armed":0,"safe":1,"launchBtn":…}` (real PC817 RPM)
 - `GET /api/status` — extended read-only JSON with Wi-Fi info and `"--"` for unavailable sensors
-- `GET /` and static assets — modern website served from LittleFS `data/`
+- `GET /` and static assets — **modern website embedded directly in firmware flash** (`website_data.h`), no LittleFS upload required
 - Any non-GET request returns `405 Method Not Allowed` with a read-only message
 
 ### Arduino IDE setup instructions
@@ -150,25 +153,22 @@ The original v3 firmware remains **unchanged** at
 3. **Install the ESP32 core:**
    - Open **Tools → Board → Boards Manager**.
    - Search for `esp32` and install **"esp32 by Espressif Systems"**.
-4. **Install a LittleFS uploader plugin (required to serve the website):**
-   - In Arduino IDE 2.x: **Tools → Manage Extensions** (or Sketch → Include Library → Manage Libraries as applicable), search for **"ESP32 LittleFS Uploader"** and install it.
-   - Alternatively use the `mklittlefs` CLI to build a filesystem image from the `data/` folder and flash it at the LittleFS offset printed by the installed ESP32 core.
-5. **Open the sketch:**
+4. **Open the sketch:**
    - **File → Open** → select `firmware/MotoLaunch_ESP32/MotoLaunch_ESP32.ino`.
-   - The website files to upload are already in `firmware/MotoLaunch_ESP32/data/`
-     (a synced deployment copy of `index.html`, `css/`, `js/`, `assets/images/`).
-   - **After editing the root website**, re-copy `index.html`, `css/*`, `js/*` and
-     `assets/images/moto-launch-logo.png` into `firmware/MotoLaunch_ESP32/data/`
-     before uploading the filesystem.
-6. **Select the board and port:**
+   - Keep `website_data.h` in the same folder — it contains the entire website
+     embedded in flash, so **only one sketch upload is needed** (no LittleFS plugin).
+   - **After editing the root website** (`index.html`, `css/`, `js/`, logo), regenerate
+     the embedded header from the repository root:
+     `python tools/build_website_header.py`
+     then upload the sketch again.
+5. **Select the board and port:**
    - **Tools → Board → esp32 → ESP32 Dev Module**
    - **Tools → Port** → select the COM port (Windows) or `/dev/cu.usbserial-*` (macOS/Linux).
    - If the port does not appear, hold **BOOT** while connecting USB, or install the USB-to-UART driver (CP210x / CH340).
-7. **Upload the sketch and the filesystem:**
+7. **Upload the sketch:**
    - Click **Upload** (→) for `MotoLaunch_ESP32.ino`. If upload fails, hold **BOOT** during upload.
-   - Then run **Tools → ESP32 LittleFS Uploader** to upload the `data/` folder.
 8. **Verify:**
-   - Open **Tools → Serial Monitor** at `115200` baud to confirm `LittleFS: OK`, AP `QuickShifter_Pro`, IP `192.168.4.1`.
+   - Open **Tools → Serial Monitor** at `115200` baud to confirm `Website: http://192.168.4.1 (embedded in flash)`, `Portal: ACTIVE (auto-open)`, AP `QuickShifter_Pro`, IP `192.168.4.1`.
    - Connect your phone/computer to Wi-Fi `QuickShifter_Pro` / `12345678` — the **captive portal should automatically open** the dashboard (if not, open `http://192.168.4.1` manually).
    - The modern dashboard should show `CONNECTED — /status (v3 BENCH)` and real PC817 RPM in **Device RPM (real)**, clearly separate from **SIMULATED RPM**.
    - **http://192.168.4.1/status** returns the v3-compatible JSON.
@@ -184,12 +184,12 @@ No `.h`, `.cpp`, `platformio.ini`, or `sketch.yaml` files exist.
 | Area | Original system (`MotoLaunchPro_Bench.ino`) | Derived local bridge (`MotoLaunch_ESP32.ino`) |
 |---|---|---|
 | Board | ESP32 development module (Arduino IDE, ESP32 Dev Module assumed) | ESP32 Dev Module |
-| Dependencies | ESP32 core built-ins only: `WiFi.h`, `WebServer.h`, `Preferences.h` | ESP32 core built-ins only: `WiFi.h`, `WebServer.h`, `LittleFS.h` |
+| Dependencies | ESP32 core built-ins only: `WiFi.h`, `WebServer.h`, `Preferences.h` | ESP32 core built-ins only: `WiFi.h`, `WebServer.h`, `DNSServer.h` |
 | Wi-Fi AP | `QuickShifter_Pro` / `12345678`, default `192.168.4.1` | `QuickShifter_Pro` / `12345678`, `192.168.4.1` (preserved) |
 | Read-only endpoint | `GET /status` → `{rpm, cutting, armed, safe, launchBtn}` (real PC817 RPM) | Same `/status` schema + extended `/api/status` |
 | Control endpoints | `/save`, `/test`, `/launch_test`, `/audible`, `/safe`, `/stop` | None (non-GET returns 405) |
 | GPIO | 16/17 relays, 26 shift, 25 launch, 27 PC817 pulser | Same pin numbers: 27/26/25 read-only; 16/17 forced OFF only |
-| Website hosting | Inline legacy HTML at `/` | Modern website from LittleFS `data/` at `/` |
+| Website hosting | Inline legacy HTML at `/` | Modern website embedded in flash at `/` |
 
 Hardware-control behavior, GPIO assignments, and NVS tuning parameters of the
 original firmware are documented separately in
@@ -283,7 +283,7 @@ when served same-origin by the legacy firmware, but the website:
 - The read-only device link requires the website to be served by the ESP32
   itself (same-origin) to display real `/status` RPM.
 - The derived local bridge reads real PC817 RPM on GPIO 27 but does not read battery voltage, temperature, or other vehicle sensors (shown as `--`).
-- LittleFS upload requires an ESP32 LittleFS uploader plugin or `mklittlefs`; the `data/` folder is a deployment copy that must be re-synced after editing the root website.
+- The website is embedded in flash; after editing root website files you must run `python tools/build_website_header.py` and re-upload the sketch.
 - Session history and preferences persist only in the browser's LocalStorage (clearing site data removes them).
 - CSV export contains simulated samples only.
 - No user accounts or cloud sync.
