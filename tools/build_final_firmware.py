@@ -137,7 +137,7 @@ def main():
         "#include <pgmspace.h>\n"
         f"static const uint8_t LOGO_PNG[{nbytes}] PROGMEM = {{\n"
         f"{hex_lines}\n"
-        "}};\n"
+        "};\n"
         "static const unsigned int LOGO_PNG_LEN = sizeof(LOGO_PNG);\n\n"
         "void serveLogo() {\n"
         "  server.send_P(200, \"image/png\", (const char*)LOGO_PNG, LOGO_PNG_LEN);\n"
