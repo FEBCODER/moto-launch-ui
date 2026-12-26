@@ -1,0 +1,353 @@
+/* ==========================================================================
+   MOTO-LAUNCH PRO — SET 1
+   Dashboard-specific styles
+   ========================================================================== */
+
+/* Page layouts */
+.page {
+  display: none;
+}
+
+.page.active {
+  display: block;
+}
+
+/* Overview page */
+.overview-grid {
+  display: grid;
+  grid-template-columns: 260px 1fr 260px;
+  gap: var(--space-4);
+  align-items: start;
+}
+
+.overview-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.overview-main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.gauge-card {
+  background: var(--surface-elevated);
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius-xl);
+  padding: var(--space-6);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  min-height: 420px;
+}
+
+.simulation-controls {
+  display: flex;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-top: var(--space-2);
+}
+
+.simulation-status {
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+  margin-top: var(--space-2);
+}
+
+.simulation-status.running {
+  color: var(--success);
+}
+
+.simulation-status.stopped {
+  color: var(--text-muted);
+}
+
+.chart-card {
+  background: var(--surface-elevated);
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius-xl);
+  padding: var(--space-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-height: 320px;
+}
+
+/* Feature cards */
+.features-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: var(--space-4);
+}
+
+.feature-card {
+  background: var(--surface-secondary);
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  text-align: center;
+}
+
+.feature-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-md);
+  background: var(--surface-elevated);
+  border: var(--border-width) solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto var(--space-3);
+}
+
+.feature-icon svg {
+  width: 24px;
+  height: 24px;
+  color: var(--primary);
+}
+
+.feature-card h3 {
+  font-family: var(--font-heading);
+  font-size: var(--text-lg);
+  font-weight: var(--font-weight-bold);
+  margin-bottom: var(--space-1);
+}
+
+.feature-card p {
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+  margin-bottom: var(--space-3);
+}
+
+.feature-status {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-bold);
+  color: var(--text-muted);
+}
+
+.feature-status.unavailable {
+  color: var(--text-muted);
+}
+
+/* Monitor page */
+.monitor-grid {
+  display: grid;
+  grid-template-columns: 1fr 340px;
+  gap: var(--space-4);
+  align-items: start;
+}
+
+.monitor-gauge {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.monitor-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+}
+
+.monitor-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+/* Data Log page */
+.logs-toolbar {
+  display: flex;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.logs-empty {
+  grid-column: 1 / -1;
+}
+
+/* Device page */
+.device-grid {
+  display: grid;
+  grid-template-columns: 1fr 320px;
+  gap: var(--space-4);
+  align-items: start;
+}
+
+.device-info {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.device-detail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.device-detail .detail-label {
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+.device-detail .detail-value {
+  font-size: var(--text-base);
+  font-family: var(--font-mono);
+  color: var(--text-primary);
+}
+
+.device-detail .detail-value.unavailable {
+  color: var(--text-muted);
+}
+
+/* Settings page */
+.settings-grid {
+  display: grid;
+  grid-template-columns: 1fr 300px;
+  gap: var(--space-4);
+  align-items: start;
+}
+
+.settings-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.settings-section {
+  background: var(--surface-secondary);
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-5);
+}
+
+.settings-section h3 {
+  font-family: var(--font-heading);
+  font-size: var(--text-lg);
+  font-weight: var(--font-weight-bold);
+  margin-bottom: var(--space-4);
+  color: var(--text-primary);
+}
+
+.settings-actions {
+  margin-top: var(--space-6);
+  display: flex;
+  gap: var(--space-2);
+}
+
+/* About page */
+.about-card {
+  background: var(--surface-secondary);
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-6);
+  margin-bottom: var(--space-4);
+}
+
+.about-card h3 {
+  font-family: var(--font-heading);
+  font-size: var(--text-lg);
+  font-weight: var(--font-weight-bold);
+  margin-bottom: var(--space-3);
+  color: var(--text-primary);
+}
+
+.about-card p {
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+  line-height: 1.7;
+  margin-bottom: var(--space-3);
+}
+
+.about-card ul {
+  list-style: disc;
+  margin-left: var(--space-6);
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  line-height: 1.7;
+}
+
+.about-card li {
+  margin-bottom: var(--space-1);
+}
+
+.disclaimer-box {
+  background: rgba(255, 38, 56, 0.1);
+  border: var(--border-width) solid rgba(255, 38, 56, 0.3);
+  border-radius: var(--radius-lg);
+  padding: var(--space-5);
+  margin-top: var(--space-6);
+}
+
+.disclaimer-box h4 {
+  font-family: var(--font-heading);
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-bold);
+  color: var(--primary);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-bottom: var(--space-2);
+}
+
+.disclaimer-box p {
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+  line-height: 1.7;
+}
+
+/* Responsive overrides will live in responsive.css, but base tweaks: */
+@media (max-width: 1024px) {
+  .overview-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .monitor-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .device-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .settings-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .gauge-card {
+    min-height: auto;
+    padding: var(--space-5);
+  }
+
+  .chart-card {
+    min-height: auto;
+    padding: var(--space-5);
+  }
+}
+
+@media (max-width: 640px) {
+  .monitor-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .overview-sidebar {
+    display: none;
+  }
+
+  .nav-bar {
+    display: none;
+  }
+}
