@@ -2963,14 +2963,14 @@ const gearRatios=[0,2.75,1.98,1.54,1.26,1.07,0.94];
 const histLen=160;
 const hRpm=new Array(histLen).fill(idleRpm),hSpk=new Array(histLen).fill(1),hTrg=new Array(histLen).fill(0);
 
-function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1800);}
-function setIgn(m){
+const toast=(m)=>{const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1800);}
+const setIgn=(m)=>{
   ignMode=m;
   btnAc.classList.toggle('active',m==='AC-CDI');
   btnDc.classList.toggle('active',m==='DC-CDI');
   document.getElementById('relayModeLbl').textContent=m==='AC-CDI'?'NO / AC-KILL':'NC / DC-12V';
 }
-function syncUI(){
+const syncUI=()=>{
   const cut=Number(sCut.value),rpm=Number(sRpm.value),hold=Number(sHold.value),lock=Number(sLock.value);
   document.getElementById('valCut').textContent=cut+' ms';
   document.getElementById('oledCut').textContent=cut+'ms';
@@ -2988,7 +2988,7 @@ function syncUI(){
   document.getElementById('rpmMarkLbl').style.left=pct+'%';
   setIgn(ignMode);
 }
-function setGas(v){
+const setGas=(v)=>{
   bike.gas=Number(v);gasSlider.value=bike.gas;
   document.getElementById('gripPct').textContent=bike.gas+'%';
   document.getElementById('gripDeg').textContent=Math.round((bike.gas/100)*65);
@@ -2998,7 +2998,7 @@ function setGas(v){
   document.getElementById('carbFill').style.width=bike.gas+'%';
 }
 const cvs=document.getElementById('scope'),ctx=cvs.getContext('2d');
-function drawScope(){
+const drawScope=()=>{
   const w=cvs.width,h=cvs.height;
   ctx.clearRect(0,0,w,h);
   ctx.strokeStyle='#13233d';ctx.lineWidth=1;
@@ -3017,7 +3017,7 @@ function drawScope(){
   plot(hTrg,'#38bdf8',v=>v?h-38:h-10);
 }
 let lastTs=performance.now();
-function loop(now){
+const loop=(now)=>{
   const dt=Math.min(0.05,(now-lastTs)/1000);lastTs=now;
   if(bike.cutting&&now>=bike.cutEnd){bike.cutting=false;bike.spark=true;bike.trig=false;}
   const tgt=idleRpm+(bike.gas/100)*(maxRpm-idleRpm);
@@ -3056,12 +3056,12 @@ function loop(now){
 btnAc.addEventListener('click',()=>setIgn('AC-CDI'));
 btnDc.addEventListener('click',()=>setIgn('DC-CDI'));
 gasSlider.addEventListener('input',e=>setGas(e.target.value));
-function toggleLaunch(){
+const toggleLaunch=()=>{
   bike.launchArmed=!bike.launchArmed;
   if(bike.launchArmed){bike.launchStart=performance.now();document.getElementById('statusTxt').textContent='● 2-Step ARMED at '+sRpm.value+' RPM';}
   else{document.getElementById('statusTxt').textContent='● 2-Step STANDBY';}
 }
-function doShiftUp(){
+const doShiftUp=()=>{
   const now=performance.now();if(now<bike.lockEnd||bike.gear>=6)return;
   bike.launchArmed=false;bike.cutting=true;bike.spark=false;bike.trig=true;
   bike.cutEnd=now+Number(sCut.value);bike.lockEnd=now+Number(sCut.value)+Number(sLock.value);
@@ -3070,7 +3070,7 @@ function doShiftUp(){
   bike.rpm=Math.max(idleRpm,bike.rpm*(gearRatios[bike.gear]/o));
   document.getElementById('statusTxt').textContent='● Quick Shift Cut ('+sCut.value+'ms)';
 }
-function doShiftDown(){
+const doShiftDown=()=>{
   if(bike.gear>1){const o=gearRatios[bike.gear];bike.gear--;bike.rpm=Math.min(maxRpm,bike.rpm*(gearRatios[bike.gear]/o));}
   document.getElementById('statusTxt').textContent='● Downshifted to Gear '+bike.gear;
 }
