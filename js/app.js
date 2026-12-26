@@ -61,6 +61,10 @@ function initPageModules() {
   if (window.MotoLaunchSettingsPage) {
     window.MotoLaunchSettingsPage.init();
   }
+  // Features page
+  if (window.MotoLaunchFeatures) {
+    window.MotoLaunchFeatures.init();
+  }
   // About — static, no init needed
 }
 

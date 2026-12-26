@@ -23,6 +23,7 @@
   <script defer src="js/simulation.js"></script>
   <script defer src="js/gauge.js"></script>
   <script defer src="js/charts.js"></script>
+  <script defer src="js/features.js"></script>
   <script defer src="js/toast.js"></script>
   <script defer src="js/navigation.js"></script>
   <script defer src="js/overview.js"></script>
@@ -77,6 +78,8 @@
       <button class="nav-link" data-page="device">Device</button>
       <button class="nav-link" data-page="settings">Settings</button>
       <button class="nav-link" data-page="about">About</button>
+      <button class="nav-link" data-page="features">Features</button>
+      <a class="nav-link" href="cockpit.html">Virtual Cockpit</a>
     </div>
   </nav>
 
@@ -102,6 +105,8 @@
       <a class="nav-link" href="#device" data-page="device">Device</a>
       <a class="nav-link" href="#settings" data-page="settings">Settings</a>
       <a class="nav-link" href="#about" data-page="about">About</a>
+      <a class="nav-link" href="#features" data-page="features">Features</a>
+      <a class="nav-link" href="cockpit.html">Virtual Cockpit</a>
     </nav>
   </div>
 
@@ -436,7 +441,7 @@
           <li>Vanilla JavaScript (ES modules pattern)</li>
           <li>SVG (gauges and charts)</li>
           <li>LocalStorage (preferences and sample logs)</li>
-          <li>Lucide-style inline SVG icons</li>
+          <li>Tabler icons (ti-*)</li>
         </ul>
       </div>
 
@@ -467,6 +472,97 @@
       </div>
     </section>
 
+    <!-- Features page - professional dashboard UI -->
+    <section id="features" class="page">
+      <div class="page-header" style="display: flex; justify-content: space-between; align-items: center;">
+        <div>
+          <h1 class="page-title font-heading">Features</h1>
+          <p class="page-subtitle">Customizable dashboard UI &mdash; Set 1</p>
+        </div>
+        <div>
+          <button class="btn btn-outline btn-sm" id="feature-customize-btn" aria-label="Customize dashboard widgets">Customize Layout</button>
+        </div>
+      </div>
+
+      <div class="features-grid">
+        <!-- Metric cards row -->
+        <div class="metric-cards" id="feature-widget-metrics">
+          <div class="metric-card">
+            <div class="metric-card-icon ti-alert-circle" aria-hidden="true"></div>
+            <div class="metric-card-value" id="feature-stat-online">0</div>
+            <div class="metric-card-label">Online devices</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-card-icon ti-battery-charging" aria-hidden="true"></div>
+            <div class="metric-card-value" id="feature-stat-rpm">0</div>
+            <div class="metric-card-label">RPM (avg)</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-card-icon ti-clock" aria-hidden="true"></div>
+            <div class="metric-card-value" id="feature-stat-session">0</div>
+            <div class="metric-card-label">Sessions today</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-card-icon ti-server" aria-hidden="true"></div>
+            <div class="metric-card-value" id="feature-stat-uptime">—</div>
+            <div class="metric-card-label">Uptime</div>
+          </div>
+        </div>
+
+        <!-- Chart section -->
+        <div class="chart-section">
+          <div class="chart-card" id="feature-widget-rpm-chart">
+            <div class="card-header">
+              <div class="card-title">RPM over time</div>
+            </div>
+            <div id="feature-rpm-chart" class="chart-container" aria-label="RPM over time chart"></div>
+            <div class="btn-group" style="margin-top:var(--space-3)">
+              <button class="btn btn-primary btn-sm" id="feature-start-sim" aria-label="Start simulation">Start</button>
+              <button class="btn btn-outline btn-sm" id="feature-stop-sim" aria-label="Stop simulation">Stop</button>
+              <button class="btn btn-outline btn-sm" id="feature-clear-sim" aria-label="Clear data">Clear</button>
+            </div>
+            <div class="simulation-status stopped" id="feature-sim-status">Simulation stopped</div>
+            <p class="text-xs text-muted">Sample RPM history — simulated data</p>
+          </div>
+
+          <div class="chart-card" id="feature-widget-temp-chart" style="grid-column: 1 / -1;">
+            <div class="card-header">
+              <div class="card-title">Temperature profile</div>
+            </div>
+            <div id="feature-temp-chart" class="chart-container" aria-label="Temperature profile chart"></div>
+          </div>
+        </div>
+
+        <!-- Status cards -->
+        <div class="status-cards" id="feature-widget-status-cards">
+          <div class="stat-card">
+            <div class="stat-card-header">
+              <div class="stat-card-icon ti-wifi" aria-hidden="true"></div>
+              <div class="stat-card-label">Wi-Fi status</div>
+            </div>
+            <div class="stat-card-value online" id="feature-wifi-status">Disconnected</div>
+            <small class="text-muted">Signal strength</small>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-header">
+              <div class="stat-card-icon ti-signal" aria-hidden="true"></div>
+              <div class="stat-card-label">Connection quality</div>
+            </div>
+            <div class="stat-card-value" id="feature-signal-quality">—</div>
+            <small class="text-muted">0%</small>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-header">
+              <div class="stat-card-icon ti-alert-triangle" aria-hidden="true"></div>
+              <div class="stat-card-label">Warnings</div>
+            </div>
+            <div class="stat-card-value" id="feature-warnings">0</div>
+            <small class="text-muted">Active</small>
+          </div>
+        </div>
+      </div>
+    </section>
+
   </main>
 
   <!-- ==================== BOTTOM NAVIGATION (mobile) ==================== -->
@@ -490,6 +586,10 @@
     <a class="nav-item" href="#settings" data-page="settings">
       <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" /></svg>
       <span>Settings</span>
+    </a>
+    <a class="nav-item" href="cockpit.html">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
+      <span>Cockpit</span>
     </a>
     <a class="nav-item" href="#about" data-page="about">
       <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>

@@ -114,7 +114,7 @@ function renderChart(containerId, dataPoints = [], options = {}) {
   yLabel.setAttribute('font-family', 'var(--font-body)');
   yLabel.setAttribute('fill', 'var(--text-muted)');
   yLabel.setAttribute('transform', `rotate(-90 10 ${padding.top + innerH / 2})`);
-  yLabel.textContent = 'RPM';
+  yLabel.textContent = options.yLabel || 'RPM';
   svg.appendChild(yLabel);
 
   container.appendChild(svg);

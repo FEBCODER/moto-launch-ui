@@ -80,16 +80,20 @@ moto-launch-ui/
     │   ├── original-firmware/
     │   │   └── MotoLaunchPro_Bench.ino   # Unchanged v3 bench firmware
     │   └── HARDWARE_CONTROL_REVIEW.md    # Qualified-review documentation
-    └── MotoLaunch_ESP32/
-        ├── MotoLaunch_ESP32.ino   # Derived read-only local bridge (captive portal + /status)
-        ├── website_data.h         # Auto-generated website embedded in flash
-        └── data/                  # Optional reference copy of the website
-            ├── index.html
-            ├── css/
-            ├── js/
-            └── assets/images/
+    ├── MotoLaunch_ESP32/
+    │   ├── MotoLaunch_ESP32.ino   # Derived read-only local bridge (captive portal + /status)
+    │   ├── website_data.h         # Auto-generated website embedded in flash
+    │   └── data/                  # Optional reference copy of the website
+    │       ├── index.html
+    │       ├── css/
+    │       ├── js/
+    │       └── assets/images/
+    └── MotoLaunchPro_Final/
+        └── MotoLaunchPro_Final.ino # Full bench firmware w/ Virtual Cockpit UI + real logo
 └── tools/
-    └── build_website_header.py    # Regenerates website_data.h from root website
+    ├── build_website_header.py     # Regenerates website_data.h from root website
+    ├── final_firmware_source.ino   # Editable source template for the final firmware
+    └── build_final_firmware.py     # Builds the final firmware (embeds logo as PROGMEM)
 ```
 
 The website and firmware are kept separate. The modern website never sends
@@ -119,7 +123,7 @@ control, tuning, relay, ignition, or launch commands.
 sketch based on your original `MotoLaunchPro_Bench.ino` (v3 bench-test firmware).
 It preserves the original project identity, Wi-Fi AP, GPIO input assignments,
 PC817 RPM measurement, and `/status` JSON schema, and additionally **serves the
-modern website from ESP32 LittleFS** at `http://192.168.4.1` — so the new
+modern website from ESP32 flash (embedded in the sketch)** at `http://192.168.4.1` — so the new
 racing dashboard displays **real RPM** when connected to the ESP32 AP.
 
 The original v3 firmware remains **unchanged** at
@@ -172,6 +176,40 @@ The original v3 firmware remains **unchanged** at
    - Connect your phone/computer to Wi-Fi `QuickShifter_Pro` / `12345678` — the **captive portal should automatically open** the dashboard (if not, open `http://192.168.4.1` manually).
    - The modern dashboard should show `CONNECTED — /status (v3 BENCH)` and real PC817 RPM in **Device RPM (real)**, clearly separate from **SIMULATED RPM**.
    - **http://192.168.4.1/status** returns the v3-compatible JSON.
+
+## Final bench firmware with real logo (MotoLaunchPro_Final)
+
+`firmware/MotoLaunchPro_Final/MotoLaunchPro_Final.ino` is the converted final
+bench firmware: the full Virtual Cockpit / oscilloscope UI, all control
+endpoints (`/save`, `/test`, `/launch_test`, `/audible`, `/safe`, `/stop`,
+`/status`), BENCH/LIVE mode, NVS profiles — with the **real project logo**
+embedded as a PROGMEM array and served from `GET /logo.png`, replacing the
+CSS-gradient placeholder in the header.
+
+It is **auto-generated** — do not edit the `.ino` directly:
+
+- Editable source: `tools/final_firmware_source.ino`
+- Rebuild: `python tools/build_final_firmware.py` (requires Pillow)
+- The build script downscales `Logo/Logo.png` (1024×1024 → 256×256 palette
+  PNG, ~38 KB) and injects it as `LOGO_PNG[] PROGMEM` plus a `serveLogo()`
+  handler and the `server.on("/logo.png", serveLogo)` route.
+
+### Upload the final firmware
+
+1. **File → Open** → select `firmware/MotoLaunchPro_Final/MotoLaunchPro_Final.ino`
+   (single self-contained sketch — no extra header files needed).
+2. **Tools → Board → esp32 → ESP32 Dev Module**, select your COM port.
+3. Click **Upload** (hold **BOOT** if it fails; close Serial Monitor first —
+   it holds the COM port).
+4. Open Serial Monitor at `115200` and confirm the boot banner.
+5. Connect your phone to `QuickShifter_Pro` / `12345678`, open
+   `http://192.168.4.1` — the real logo should appear in the header and all
+   Virtual Cockpit controls should work.
+
+> **Safety:** unlike the read-only bridge, this sketch **drives the relays**
+> (GPIO 16/17) and implements ignition cut logic. Keep it in BENCH mode and
+> follow `firmware/legacy/HARDWARE_CONTROL_REVIEW.md` before ever connecting
+> to a motorcycle.
 
 ## Existing system compatibility audit
 

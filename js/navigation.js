@@ -10,6 +10,7 @@ const PAGES = [
   { id: 'device', label: 'Device', icon: 'settings' },
   { id: 'settings', label: 'Settings', icon: 'sliders' },
   { id: 'about', label: 'About', icon: 'info' },
+  { id: 'features', label: 'Features', icon: 'trending-up' },
 ];
 
 let currentPageId = 'overview';
@@ -178,6 +179,9 @@ function setPage(pageId, pushHistory = true) {
   }
   if (pageId === 'settings' && window.MotoLaunchSettingsPage) {
     window.MotoLaunchSettingsPage.refresh();
+  }
+  if (pageId === 'features' && window.MotoLaunchFeatures) {
+    window.MotoLaunchFeatures.init();
   }
 
   // Announce to screen readers
