@@ -6,7 +6,7 @@
   preserving its project identity, Wi-Fi AP configuration, GPIO input assignments,
   PC817 RPM measurement, and compatible /status JSON endpoint.
 
-  This sketch serves the modern racing-style website from ESP32 LittleFS at
+  This sketch serves the modern racing-style website embedded in flash at
   http://192.168.4.1 so the new dashboard can display REAL RPM from /status.
 
   SAFETY / SCOPE:
