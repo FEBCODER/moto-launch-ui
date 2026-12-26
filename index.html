@@ -327,6 +327,25 @@
 
           <div class="card">
             <div class="card-header">
+              <div class="card-title">Original system (Set 1)</div>
+            </div>
+            <div class="device-detail">
+              <div class="detail-label">Legacy firmware</div>
+              <div class="detail-value">MotoLaunchPro_Bench.ino (v3 bench-test)</div>
+            </div>
+            <div class="device-detail" style="margin-top:var(--space-3)">
+              <div class="detail-label">Wi-Fi AP / IP</div>
+              <div class="detail-value">QuickShifter_Pro / 192.168.4.1</div>
+            </div>
+            <div class="device-detail" style="margin-top:var(--space-3)">
+              <div class="detail-label">Read-only endpoint</div>
+              <div class="detail-value">GET /status (PC817 RPM)</div>
+            </div>
+            <div class="card-footer">Preserved unchanged in firmware/legacy/original-firmware/. Hardware controls are not exposed here.</div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
               <div class="card-title">Diagnostic link</div>
             </div>
             <div class="device-detail">
@@ -422,8 +441,14 @@
       </div>
 
       <div class="about-card">
+        <h3>Original system</h3>
+        <p>Based on the existing <strong>Moto-Launch Pro (Set 1) Bench-Test Firmware v3</strong> (<code>MotoLaunchPro_Bench.ino</code>) for ESP32 Dev Module. Original Wi-Fi AP: <code>QuickShifter_Pro</code> at <code>192.168.4.1</code>, with read-only JSON status at <code>/status</code> (real PC817 RPM).</p>
+        <p>The original firmware is preserved unchanged in <code>firmware/legacy/original-firmware/</code>; its hardware-control behavior is documented separately for qualified review and is not implemented in this website.</p>
+      </div>
+
+      <div class="about-card">
         <h3>Prototype description</h3>
-        <p>A standalone visual dashboard prototype for an ESP32-based motorcycle diagnostic project. The interface is styled as a premium racing application with simulated telemetry only.</p>
+        <p>A standalone visual dashboard prototype for an ESP32-based motorcycle diagnostic project. The interface is styled as a premium racing application with simulated telemetry and optional read-only ESP32 status.</p>
       </div>
 
       <div class="about-card">

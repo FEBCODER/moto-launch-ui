@@ -1,0 +1,277 @@
+/* ==========================================================================
+   MOTO-LAUNCH PRO — SET 1
+   Responsive styles
+   ========================================================================== */
+
+/* Tablet and below */
+@media (max-width: 1024px) {
+  .header-inner {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-3);
+    padding: var(--space-3);
+  }
+
+  .header-actions {
+    margin-left: 0;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    flex-wrap: wrap;
+  }
+
+  .mobile-menu-toggle {
+    display: flex;
+    flex-shrink: 0;
+  }
+
+  .nav-bar {
+    display: none;
+  }
+
+  main {
+    padding: var(--space-4) var(--space-3);
+  }
+
+  .bottom-nav {
+    display: flex;
+  }
+
+  .page-header .page-title {
+    font-size: var(--text-2xl);
+  }
+
+  .gauge-card {
+    min-height: auto;
+    padding: var(--space-5);
+    gap: var(--space-3);
+  }
+
+  .chart-card {
+    min-height: auto;
+    padding: var(--space-5);
+  }
+
+  .chart-container {
+    height: 180px;
+  }
+
+  .simulation-controls {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .simulation-controls .btn {
+    flex: 1;
+    justify-content: center;
+  }
+
+  .overview-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .monitor-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .device-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .settings-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .features-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .digital-value {
+    font-size: clamp(2rem, 20vw, 4.5rem);
+  }
+
+  .mobile-sidebar {
+    width: 260px;
+  }
+
+  .brand-logo {
+    width: 40px;
+    height: 40px;
+  }
+
+  /* Keep the SVG gauge from exceeding the card on narrow phones */
+  .gauge-svg {
+    max-width: 100%;
+  }
+}
+
+/* Mobile - phone widths 320px - 430px */
+@media (max-width: 480px) {
+  html {
+    font-size: 14px;
+  }
+
+  .header-inner {
+    padding: var(--space-2) var(--space-3);
+  }
+
+  .brand-logo {
+    width: 36px;
+    height: 36px;
+  }
+
+  .brand-text .brand-name {
+    font-size: var(--text-lg);
+  }
+
+  .status-pill {
+    font-size: var(--text-xs);
+    padding: var(--space-1) var(--space-2);
+  }
+
+  main {
+    padding: var(--space-4) var(--space-3);
+  }
+
+  .page-header {
+    margin-bottom: var(--space-4);
+  }
+
+  .page-header .page-title {
+    font-size: var(--text-xl);
+  }
+
+  .card {
+    padding: var(--space-4);
+  }
+
+  .gauge-card {
+    padding: var(--space-4);
+  }
+
+  .chart-container {
+    height: 160px;
+  }
+
+  .digital-value {
+    font-size: clamp(1.5rem, 16vw, 3.5rem);
+  }
+
+  .simulation-controls .btn {
+    padding: var(--space-2) var(--space-4);
+    font-size: var(--text-xs);
+  }
+
+  .stat-row {
+    grid-template-columns: 1fr;
+  }
+
+  .bottom-nav .nav-item {
+    padding: var(--space-1);
+    min-width: 52px;
+  }
+
+  .bottom-nav .nav-item svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .mobile-sidebar {
+    width: 100vw;
+    max-width: 260px;
+  }
+
+  .logs-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-2);
+  }
+
+  .logs-toolbar .btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .settings-item {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-3);
+  }
+
+  .settings-item select,
+  .settings-item input[type="range"] {
+    width: 100%;
+  }
+
+  .settings-actions {
+    flex-direction: column;
+  }
+
+  .settings-actions .btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  table th,
+  table td {
+    padding: var(--space-2);
+    font-size: var(--text-xs);
+  }
+
+  .safe-area-bottom {
+    padding-bottom: var(--space-10);
+  }
+}
+
+/* Landscape orientation on mobile */
+@media (max-width: 768px) and (orientation: landscape) {
+  .bottom-nav {
+    display: none;
+  }
+
+  .mobile-menu-toggle {
+    display: flex;
+  }
+
+  main {
+    padding: var(--space-3);
+  }
+
+  .chart-container {
+    height: 150px;
+  }
+
+  .monitor-stats {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .digital-value {
+    font-size: clamp(1.5rem, 8vw, 3rem);
+  }
+}
+
+/* Safe area notches — apply only on mobile where notches exist */
+@media (max-width: 768px) {
+  @supports (padding: max(0px)) {
+    .safe-area {
+      padding-left: max(var(--space-4), env(safe-area-inset-left));
+      padding-right: max(var(--space-4), env(safe-area-inset-right));
+      padding-top: max(var(--space-4), env(safe-area-inset-top));
+      padding-bottom: max(var(--space-6), env(safe-area-inset-bottom));
+    }
+  }
+}
+
+/* Desktop: keep header flush to the top, no safe-area padding */
+@media (min-width: 769px) {
+  .header.safe-area,
+  main.safe-area,
+  .bottom-nav.safe-area {
+    padding-left: var(--space-4);
+    padding-right: var(--space-4);
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+}

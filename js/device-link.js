@@ -251,7 +251,7 @@
 
   function hostingLabel() {
     switch (state.hosting) {
-      case 'esp32-ap': return 'ESP32 Local AP (192.168.4.1)';
+      case 'esp32-ap': return 'ESP32 AP: QuickShifter_Pro (192.168.4.1)';
       case 'github-pages': return 'GitHub Pages (standalone)';
       case 'local-preview': return 'Local preview server';
       case 'file': return 'Local file (file://)';
@@ -261,8 +261,8 @@
 
   function stateLabel() {
     switch (state.status) {
-      case 'connected-legacy': return 'CONNECTED — LEGACY /status';
-      case 'connected-diagnostic': return 'CONNECTED — DIAGNOSTIC /api/status';
+      case 'connected-legacy': return 'CONNECTED — /status (v3 BENCH)';
+      case 'connected-diagnostic': return 'CONNECTED — /api/status';
       case 'connecting': return 'CONNECTING…';
       case 'blocked': return 'BLOCKED (CORS / MIXED CONTENT)';
       default: return 'OFFLINE';
@@ -271,12 +271,12 @@
 
   function networkingNote() {
     if (state.hosting === 'github-pages' || state.hosting === 'file') {
-      return 'Standalone preview. GitHub Pages cannot reach a local ESP32 AP (CORS + mixed-content rules). Open this site from the ESP32 at http://192.168.4.1 for read-only device data.';
+      return 'Standalone preview. GitHub Pages cannot reach your ESP32 AP "QuickShifter_Pro" at 192.168.4.1 (browser CORS + mixed-content rules). Connect to that AP and open http://192.168.4.1 to view real /status data in this dashboard.';
     }
     if (state.hosting === 'esp32-ap') {
-      return 'Served by the ESP32 AP. Auto-detecting read-only /status (legacy) and /api/status (diagnostic sketch).';
+      return 'Served by your ESP32 AP "QuickShifter_Pro" at 192.168.4.1. Auto-detecting read-only /status (v3 bench firmware) and /api/status (local bridge).';
     }
-    return 'Local preview. A cross-origin probe to 192.168.4.1 will be blocked by browser CORS / mixed-content rules unless served by the ESP32 itself.';
+    return 'Local preview. A cross-origin probe to 192.168.4.1 ("QuickShifter_Pro") will be blocked by browser CORS / mixed-content rules unless the site is served by the ESP32 itself.';
   }
 
   function render() {
@@ -309,6 +309,20 @@
     if (cardWifi) {
       cardWifi.textContent = connected ? 'AP CONNECTED' : 'DISCONNECTED';
       cardWifi.classList.toggle('unavailable', !connected);
+    }
+
+    // Device page: known AP info only when actually connected on the ESP32
+    const deviceIp = document.querySelector('[data-device-ip-address]');
+    if (deviceIp) {
+      deviceIp.textContent = state.hosting === 'esp32-ap' ? location.hostname : '--';
+      deviceIp.classList.toggle('unavailable', state.hosting !== 'esp32-ap');
+    }
+    const deviceFw = document.querySelector('[data-device-firmware-version]');
+    if (deviceFw) {
+      deviceFw.textContent = connected
+        ? (state.status === 'connected-legacy' ? 'v3 bench-test (read-only link)' : '1.0.0-local-bridge')
+        : '--';
+      deviceFw.classList.toggle('unavailable', !connected);
     }
 
     // Dedicated read-only device link panels

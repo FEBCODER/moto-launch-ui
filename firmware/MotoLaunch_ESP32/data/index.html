@@ -1,0 +1,501 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#08090c">
+  <meta name="description" content="Moto-Launch Pro — Set 1. Simulated motorcycle diagnostic dashboard prototype. No hardware control.">
+  <title>Moto-Launch Pro | Set 1</title>
+
+  <!-- Design system -->
+  <link rel="stylesheet" href="css/variables.css">
+  <!-- Layout -->
+  <link rel="stylesheet" href="css/layout.css">
+  <!-- Components -->
+  <link rel="stylesheet" href="css/components.css">
+  <!-- Dashboard -->
+  <link rel="stylesheet" href="css/dashboard.css">
+  <!-- Responsive -->
+  <link rel="stylesheet" href="css/responsive.css">
+
+  <!-- JavaScript modules (deferred, load in order) -->
+  <script defer src="js/settings.js"></script>
+  <script defer src="js/simulation.js"></script>
+  <script defer src="js/gauge.js"></script>
+  <script defer src="js/charts.js"></script>
+  <script defer src="js/toast.js"></script>
+  <script defer src="js/navigation.js"></script>
+  <script defer src="js/overview.js"></script>
+  <script defer src="js/monitor.js"></script>
+  <script defer src="js/logs.js"></script>
+  <script defer src="js/device.js"></script>
+  <script defer src="js/settings-page.js"></script>
+  <script defer src="js/device-link.js"></script>
+  <script defer src="js/app.js"></script>
+</head>
+<body>
+
+  <!-- Skip to content -->
+  <a href="#main-content" class="skip-link">Skip to content</a>
+
+  <!-- Aria live region for screen readers -->
+  <div id="aria-live" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- ==================== HEADER ==================== -->
+  <header class="header safe-area">
+    <div class="header-inner">
+      <div class="brand">
+        <img class="brand-logo" src="assets/images/moto-launch-logo.png" alt="Moto-Launch Pro logo" width="48" height="48" loading="eager" decoding="async">
+        <div class="brand-text">
+          <div class="brand-name font-heading">Moto-Launch <em style="color:var(--primary);font-style:normal">Pro</em></div>
+          <div class="brand-set">SET 1</div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="status-pill offline" id="header-device-status">
+          <span class="dot"></span>
+          <span>OFFLINE</span>
+        </div>
+        <div class="status-pill disconnected" id="header-wifi-status">
+          <span class="dot"></span>
+          <span>Wi-Fi DISCONNECTED</span>
+        </div>
+        <button class="mobile-menu-toggle" id="mobile-menu-toggle" aria-expanded="false" aria-label="Open navigation menu">
+          <span class="hamburger" aria-hidden="true"></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== NAVIGATION BAR (desktop) ==================== -->
+  <nav class="nav-bar" aria-label="Main navigation">
+    <div class="nav-bar-inner">
+      <button class="nav-link" data-page="overview" aria-pressed="true" aria-current="page">Overview</button>
+      <button class="nav-link" data-page="monitor">Monitor</button>
+      <button class="nav-link" data-page="logs">Data Log</button>
+      <button class="nav-link" data-page="device">Device</button>
+      <button class="nav-link" data-page="settings">Settings</button>
+      <button class="nav-link" data-page="about">About</button>
+    </div>
+  </nav>
+
+  <!-- ==================== MOBILE SIDEBAR ==================== -->
+  <div class="mobile-sidebar-overlay" id="mobile-sidebar-overlay" aria-hidden="true"></div>
+  <div class="mobile-sidebar" id="mobile-sidebar" aria-hidden="true">
+    <div class="mobile-sidebar-header">
+      <div class="brand" style="gap:8px">
+        <img class="brand-logo" src="assets/images/moto-launch-logo.png" alt="Moto-Launch Pro logo" width="40" height="40" loading="eager" decoding="async">
+        <div class="brand-text">
+          <div class="brand-name">Moto-Launch Pro</div>
+          <div class="brand-set">SET 1</div>
+        </div>
+      </div>
+      <button class="mobile-sidebar-close" aria-label="Close menu">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" width="20" height="20"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+      </button>
+    </div>
+    <nav class="mobile-nav">
+      <a class="nav-link" href="#overview" data-page="overview" aria-pressed="true" aria-current="page">Overview</a>
+      <a class="nav-link" href="#monitor" data-page="monitor">Monitor</a>
+      <a class="nav-link" href="#logs" data-page="logs">Data Log</a>
+      <a class="nav-link" href="#device" data-page="device">Device</a>
+      <a class="nav-link" href="#settings" data-page="settings">Settings</a>
+      <a class="nav-link" href="#about" data-page="about">About</a>
+    </nav>
+  </div>
+
+  <!-- ==================== MAIN ==================== -->
+  <main id="main-content">
+
+    <!-- Overview page -->
+    <section id="overview" class="page active">
+      <div class="page-header">
+        <h1 class="page-title font-heading">Overview</h1>
+        <p class="page-subtitle">Simulated dashboard telemetry &mdash; Set 1</p>
+      </div>
+
+      <!-- Top row: status sidebar + gauge + chart -->
+      <div class="overview-grid">
+        <aside class="overview-sidebar">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Status</div>
+            </div>
+            <div id="overview-status-cards"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">ESP32 device link (read-only)</div>
+            </div>
+            <div class="stat">
+              <div class="stat-label">Connection</div>
+              <div class="stat-value font-mono" id="device-link-state" style="font-size:var(--text-sm)">OFFLINE</div>
+            </div>
+            <div class="stat" style="margin-top:var(--space-3)">
+              <div class="stat-label">Device RPM (real)</div>
+              <div class="stat-value font-mono unavailable" id="device-link-rpm">--</div>
+              <div class="stat-unit" id="device-link-source">UNAVAILABLE</div>
+            </div>
+            <div class="stat" style="margin-top:var(--space-3)">
+              <div class="stat-label">Endpoint / last update</div>
+              <div class="stat-unit font-mono"><span id="device-link-endpoint">--</span> &bull; <span id="device-link-updated">--</span></div>
+            </div>
+            <p class="text-xs text-muted" id="device-link-error" style="margin-top:var(--space-2)"></p>
+            <div class="btn-group" style="margin-top:var(--space-3)">
+              <button class="btn btn-outline btn-sm" data-device-probe aria-label="Probe ESP32 read-only endpoints">Probe device</button>
+            </div>
+            <div class="card-footer">Read-only GET only. No hardware commands.</div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Feature information</div>
+            </div>
+            <div class="features-grid">
+              <div class="feature-card">
+                <div class="feature-icon" aria-hidden="true">
+                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" width="20" height="20"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
+                </div>
+                <h3>Quick Shifter</h3>
+                <p class="text-muted text-sm">Read-only visual indicator.</p>
+                <div class="feature-status unavailable">NOT CONNECTED</div>
+              </div>
+              <div class="feature-card">
+                <div class="feature-icon" aria-hidden="true">
+                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" width="20" height="20"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                </div>
+                <h3>2-Step Launch Control</h3>
+                <p class="text-muted text-sm">Read-only visual indicator.</p>
+                <div class="feature-status unavailable">UNAVAILABLE</div>
+              </div>
+            </div>
+          </div>
+        </aside>
+
+        <div class="overview-main">
+          <!-- Central gauge card -->
+          <div class="gauge-card">
+            <div id="overview-gauge"></div>
+          </div>
+
+          <!-- Chart card -->
+          <div class="chart-card">
+            <div class="card-header">
+              <div class="card-title">Sample telemetry graph</div>
+            </div>
+            <div id="overview-chart" class="chart-container" aria-label="Empty sample telemetry chart"></div>
+            <div class="btn-group">
+              <button class="btn btn-primary btn-sm" id="overview-start-sim" aria-label="Start simulation">Start simulation</button>
+              <button class="btn btn-outline btn-sm" id="overview-stop-sim" aria-label="Stop simulation">Stop simulation</button>
+              <button class="btn btn-outline btn-sm" id="overview-clear-sim" aria-label="Clear sample data">Clear sample data</button>
+            </div>
+            <div class="simulation-status stopped" id="overview-sim-status">Simulation stopped</div>
+            <p class="text-xs text-muted">Sample data label &mdash; simulated RPM history</p>
+          </div>
+        </div>
+      </div>
+
+      <hr class="section-divider" aria-hidden="true">
+    </section>
+
+    <!-- Monitor page -->
+    <section id="monitor" class="page">
+      <div class="page-header">
+        <h1 class="page-title font-heading">Monitor</h1>
+        <p class="page-subtitle">Simulated telemetry &mdash; Set 1</p>
+      </div>
+
+      <div class="monitor-grid">
+        <div class="monitor-gauge">
+          <div id="monitor-gauge"></div>
+          <div class="monitor-stats">
+            <div class="stat-item">
+              <div class="stat-label">Max RPM</div>
+              <div class="stat-value font-mono" id="monitor-stat-max">0</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-label">Min RPM</div>
+              <div class="stat-value font-mono" id="monitor-stat-min">0</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-label">Average</div>
+              <div class="stat-value font-mono" id="monitor-stat-avg">0</div>
+            </div>
+          </div>
+          <div class="btn-group">
+            <button class="btn btn-primary" id="monitor-start-sim" aria-label="Start simulation">Start simulation</button>
+            <button class="btn btn-outline" id="monitor-stop-sim" aria-label="Stop simulation">Stop simulation</button>
+          </div>
+        </div>
+
+        <aside class="monitor-sidebar">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Session</div>
+            </div>
+            <div class="stat">
+              <div class="stat-label">Session timer</div>
+              <div class="stat-value font-mono" id="monitor-session-timer">--:--:--</div>
+            </div>
+            <div class="stat">
+              <div class="stat-label">Simulated label</div>
+              <div class="stat-value font-mono unavailable" id="monitor-sim-label">SIMULATED — STOPPED</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Device RPM (read-only)</div>
+            </div>
+            <div class="stat">
+              <div class="stat-label">Real ESP32 reading</div>
+              <div class="stat-value font-mono unavailable" id="monitor-device-rpm">--</div>
+              <div class="stat-unit font-mono" id="monitor-device-source">UNAVAILABLE</div>
+            </div>
+            <div class="card-footer">Separate from simulated telemetry above.</div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Data source</div>
+            </div>
+            <div class="stat">
+              <div class="stat-label">Source</div>
+              <div class="stat-value font-mono unavailable" id="monitor-data-source">SIMULATED</div>
+              <div class="stat-unit">No physical hardware connected</div>
+            </div>
+            <div class="card-footer">All readings are simulated. No hardware data.</div>
+          </div>
+        </aside>
+      </div>
+
+      <div class="chart-card" style="grid-column: 1 / -1;">
+        <div class="card-header">
+          <div class="card-title">Sample RPM graph</div>
+        </div>
+        <div id="monitor-chart" class="chart-container" aria-label="Empty sample telemetry chart"></div>
+      </div>
+    </section>
+
+    <!-- Data Log page -->
+    <section id="logs" class="page">
+      <div class="page-header">
+        <h1 class="page-title font-heading">Data Log</h1>
+        <p class="page-subtitle">Sample session history &mdash; Set 1</p>
+      </div>
+
+      <div class="logs-toolbar">
+        <button class="btn btn-primary" id="logs-new-session" aria-label="Create sample session">New sample session</button>
+        <button class="btn btn-outline" id="logs-clear-all" aria-label="Clear all sample sessions">Clear all</button>
+      </div>
+
+      <div id="logs-empty" class="empty-state">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path stroke="currentColor" stroke-width="1.5" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
+        </svg>
+        <h3>No sample sessions</h3>
+        <p>No sample sessions have been recorded yet. Use "New sample session" while the simulation is running to capture a sample log.</p>
+      </div>
+
+      <div id="logs-table-container"></div>
+    </section>
+
+    <!-- Device page -->
+    <section id="device" class="page">
+      <div class="page-header">
+        <h1 class="page-title font-heading">Device</h1>
+        <p class="page-subtitle">Device information &mdash; Set 1</p>
+      </div>
+
+      <div class="device-grid">
+        <div class="device-info">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Device information</div>
+            </div>
+            <div id="device-info"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Browser</div>
+            </div>
+            <div id="device-browser"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Original system (Set 1)</div>
+            </div>
+            <div class="device-detail">
+              <div class="detail-label">Legacy firmware</div>
+              <div class="detail-value">MotoLaunchPro_Bench.ino (v3 bench-test)</div>
+            </div>
+            <div class="device-detail" style="margin-top:var(--space-3)">
+              <div class="detail-label">Wi-Fi AP / IP</div>
+              <div class="detail-value">QuickShifter_Pro / 192.168.4.1</div>
+            </div>
+            <div class="device-detail" style="margin-top:var(--space-3)">
+              <div class="detail-label">Read-only endpoint</div>
+              <div class="detail-value">GET /status (PC817 RPM)</div>
+            </div>
+            <div class="card-footer">Preserved unchanged in firmware/legacy/original-firmware/. Hardware controls are not exposed here.</div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Diagnostic link</div>
+            </div>
+            <div class="device-detail">
+              <div class="detail-label">Website hosting context</div>
+              <div class="detail-value" id="device-link-hosting">--</div>
+            </div>
+            <div class="device-detail" style="margin-top:var(--space-3)">
+              <div class="detail-label">Connection state</div>
+              <div class="detail-value unavailable" data-device-link-state>OFFLINE</div>
+            </div>
+            <div class="device-detail" style="margin-top:var(--space-3)">
+              <div class="detail-label">Networking behavior</div>
+              <div class="detail-value" id="device-link-note" style="font-family:var(--font-body);font-size:var(--text-sm);line-height:1.6"></div>
+            </div>
+            <div class="btn-group" style="margin-top:var(--space-4)">
+              <button class="btn btn-outline btn-sm" data-device-probe aria-label="Probe ESP32 read-only endpoints">Probe device</button>
+            </div>
+            <div class="card-footer">Compatible read-only endpoints: /status (legacy), /api/status (diagnostic sketch).</div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">UI refresh</div>
+            </div>
+            <div class="device-detail">
+              <div class="detail-label">Last UI refresh</div>
+              <div class="detail-value font-mono" id="device-last-refresh">--:--:--</div>
+            </div>
+          </div>
+        </div>
+
+        <aside class="card" style="grid-column: 1 / -1;">
+          <div class="card-header">
+            <div class="card-title">Controls</div>
+          </div>
+          <div class="btn-group">
+            <button class="btn btn-primary" id="device-refresh" aria-label="Refresh UI information">Refresh UI</button>
+          </div>
+          <div class="card-footer">Updates website information only. No hardware commands.</div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Settings page -->
+    <section id="settings" class="page">
+      <div class="page-header">
+        <h1 class="page-title font-heading">Settings</h1>
+        <p class="page-subtitle">Website preferences &mdash; Set 1</p>
+      </div>
+
+      <div class="settings-grid">
+        <div class="settings-form">
+          <div id="settings-list"></div>
+        </div>
+
+        <aside class="card">
+          <div class="card-header">
+            <div class="card-title">Storage</div>
+          </div>
+          <p class="text-muted text-sm">Preferences are saved to your browser's LocalStorage and persist between visits.</p>
+          <p class="text-muted text-sm">No data is sent to any server. No personal information is stored.</p>
+          <div class="card-footer">Reset clears all stored preferences.</div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- About page -->
+    <section id="about" class="page">
+      <div class="page-header">
+        <h1 class="page-title font-heading">About</h1>
+        <p class="page-subtitle">Moto-Launch Pro &mdash; Set 1</p>
+      </div>
+
+      <div class="about-card text-center">
+        <img src="assets/images/moto-launch-logo.png" alt="Moto-Launch Pro logo" width="120" height="120" style="margin:0 auto var(--space-4);max-width:100%">
+        <h3>Project</h3>
+        <p><strong>Name:</strong> Moto-Launch Pro</p>
+        <p><strong>Set:</strong> Set 1</p>
+        <p><strong>Version:</strong> 1.0.0</p>
+        <p><strong>Type:</strong> Visual dashboard prototype</p>
+      </div>
+
+      <div class="about-card">
+        <h3>Technology stack</h3>
+        <ul>
+          <li>HTML5</li>
+          <li>CSS3 (CSS Grid, Flexbox, Custom Properties)</li>
+          <li>Vanilla JavaScript (ES modules pattern)</li>
+          <li>SVG (gauges and charts)</li>
+          <li>LocalStorage (preferences and sample logs)</li>
+          <li>Lucide-style inline SVG icons</li>
+        </ul>
+      </div>
+
+      <div class="about-card">
+        <h3>Original system</h3>
+        <p>Based on the existing <strong>Moto-Launch Pro (Set 1) Bench-Test Firmware v3</strong> (<code>MotoLaunchPro_Bench.ino</code>) for ESP32 Dev Module. Original Wi-Fi AP: <code>QuickShifter_Pro</code> at <code>192.168.4.1</code>, with read-only JSON status at <code>/status</code> (real PC817 RPM).</p>
+        <p>The original firmware is preserved unchanged in <code>firmware/legacy/original-firmware/</code>; its hardware-control behavior is documented separately for qualified review and is not implemented in this website.</p>
+      </div>
+
+      <div class="about-card">
+        <h3>Prototype description</h3>
+        <p>A standalone visual dashboard prototype for an ESP32-based motorcycle diagnostic project. The interface is styled as a premium racing application with simulated telemetry and optional read-only ESP32 status.</p>
+      </div>
+
+      <div class="about-card">
+        <h3>Offline-first</h3>
+        <p>This website works entirely offline after the files load. No server, no API, and no internet connection is required. All data is simulated and stored locally in your browser.</p>
+      </div>
+
+      <div class="disclaimer-box">
+        <h4>Simulation disclaimer</h4>
+        <p>All RPM, gauge, chart, and session data on this website is <strong>simulated</strong>. This prototype does not connect to any motorcycle hardware, does not implement ignition control, launch control logic, or hardware-changing commands, and does not read real sensor values. Unavailable sensor readings display as <code>--</code> rather than invented values.</p>
+      </div>
+
+      <div class="about-card">
+        <h3>Repository</h3>
+        <p>GitHub repository: <a href="https://github.com/FEBCODER/moto-launch-ui" target="_blank" rel="noopener">github.com/FEBCODER/moto-launch-ui</a></p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== BOTTOM NAVIGATION (mobile) ==================== -->
+  <nav class="bottom-nav safe-area" aria-label="Bottom navigation">
+    <a class="nav-item" href="#overview" data-page="overview" aria-pressed="true" aria-current="page">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" /></svg>
+      <span>Overview</span>
+    </a>
+    <a class="nav-item" href="#monitor" data-page="monitor">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 00-2-2z" /></svg>
+      <span>Monitor</span>
+    </a>
+    <a class="nav-item" href="#logs" data-page="logs">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
+      <span>Data Log</span>
+    </a>
+    <a class="nav-item" href="#device" data-page="device">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+      <span>Device</span>
+    </a>
+    <a class="nav-item" href="#settings" data-page="settings">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" /></svg>
+      <span>Settings</span>
+    </a>
+    <a class="nav-item" href="#about" data-page="about">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+      <span>About</span>
+    </a>
+  </nav>
+
+</body>
+</html>

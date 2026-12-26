@@ -81,7 +81,12 @@ moto-launch-ui/
     │   │   └── MotoLaunchPro_Bench.ino   # Unchanged v3 bench firmware
     │   └── HARDWARE_CONTROL_REVIEW.md    # Qualified-review documentation
     └── MotoLaunch_ESP32/
-        └── MotoLaunch_ESP32.ino   # Optional read-only ESP32 diagnostic sketch
+        ├── MotoLaunch_ESP32.ino   # Derived read-only local bridge (serves website + /status)
+        └── data/                  # LittleFS deployment copy of the website
+            ├── index.html
+            ├── css/
+            ├── js/
+            └── assets/images/
 ```
 
 The website and firmware are kept separate. The modern website never sends
@@ -105,43 +110,33 @@ control, tuning, relay, ignition, or launch commands.
 4. The site will be served at `http://127.0.0.1:5500` (or similar).
 5. Use the **Preview** panel or open DevTools (F12) to test mobile viewports (Device Toolbar).
 
-## ESP32 diagnostic firmware (optional)
+## ESP32 local read-only bridge (derived from original v3)
 
-A separate, standalone Arduino sketch is included at
-`firmware/MotoLaunch_ESP32/MotoLaunch_ESP32.ino`. It creates a Wi-Fi access
-point with a **read-only** diagnostic dashboard and a JSON status endpoint.
+`firmware/MotoLaunch_ESP32/MotoLaunch_ESP32.ino` is a **derived, read-only**
+sketch based on your original `MotoLaunchPro_Bench.ino` (v3 bench-test firmware).
+It preserves the original project identity, Wi-Fi AP, GPIO input assignments,
+PC817 RPM measurement, and `/status` JSON schema, and additionally **serves the
+modern website from ESP32 LittleFS** at `http://192.168.4.1` — so the new
+racing dashboard displays **real RPM** when connected to the ESP32 AP.
 
-> **Safety:** This sketch is read-only. It configures **no GPIO outputs** and
-> implements **no ignition control, relay switching, fuel/spark commands, or
-> motorcycle launch-control logic**. All RPM values are simulated in software.
-> Never connect it to a running motorcycle.
+The original v3 firmware remains **unchanged** at
+`firmware/legacy/original-firmware/MotoLaunchPro_Bench.ino`.
 
-### What the firmware provides
+> **Safety:** This derived sketch is read-only. Relay outputs (GPIO 16/17) are
+> forced OFF at boot and **never energized**. No ignition control, shift cut,
+> 2-step launch logic, or tuning writes are implemented. None of the legacy
+> control endpoints (`/save`, `/test`, `/launch_test`, `/safe`, `/stop`,
+> `/audible`) exist. Never connect to a running motorcycle without qualified
+> review (`firmware/legacy/HARDWARE_CONTROL_REVIEW.md`).
 
-- Wi-Fi Access Point: SSID `MotoLaunch-Pro-Set1`, password `moto12345`
-- Static IP: `192.168.4.1`
-- `GET /` — compact read-only diagnostic dashboard (auto-refreshing)
-- `GET /api/status` — JSON device status + simulated RPM data
+### What the local bridge provides
+
+- Wi-Fi AP (preserved): SSID `QuickShifter_Pro`, password `12345678`, IP `192.168.4.1`
+- Preserved GPIO inputs: `27` PC817 pulser (FALLING ISR), `26` shift switch, `25` 2-step button (all read-only)
+- `GET /status` — **v3-compatible**: `{"rpm":…,"cutting":0,"armed":0,"safe":1,"launchBtn":…}` (real PC817 RPM)
+- `GET /api/status` — extended read-only JSON with Wi-Fi info and `"--"` for unavailable sensors
+- `GET /` and static assets — modern website served from LittleFS `data/`
 - Any non-GET request returns `405 Method Not Allowed` with a read-only message
-- Unavailable sensor readings (battery voltage, temperature) report `"--"`
-
-Example `/api/status` response:
-
-```json
-{
-  "device": "Moto-Launch Pro",
-  "set": "Set 1",
-  "firmware": "1.0.0-diagnostic",
-  "connection": "ONLINE",
-  "readOnly": true,
-  "controlsEnabled": false,
-  "wifi": { "mode": "AP", "ssid": "MotoLaunch-Pro-Set1", "ip": "192.168.4.1", "clients": 1 },
-  "dataSource": "SIMULATED",
-  "simulated": { "rpm": 4820, "maxRpm": 9130, "samples": 142 },
-  "sensors": { "batteryVoltage": "--", "temperature": "--" },
-  "uptimeSeconds": 42
-}
-```
 
 ### Arduino IDE setup instructions
 
@@ -153,19 +148,29 @@ Example `/api/status` response:
    - Click **OK**.
 3. **Install the ESP32 core:**
    - Open **Tools → Board → Boards Manager**.
-   - Search for `esp32` and install **"esp32 by Espressif Systems"** (wait for download to finish).
-4. **Open the sketch:**
+   - Search for `esp32` and install **"esp32 by Espressif Systems"**.
+4. **Install a LittleFS uploader plugin (required to serve the website):**
+   - In Arduino IDE 2.x: **Tools → Manage Extensions** (or Sketch → Include Library → Manage Libraries as applicable), search for **"ESP32 LittleFS Uploader"** and install it.
+   - Alternatively use the `mklittlefs` CLI to build a filesystem image from the `data/` folder and flash it at the LittleFS offset printed by the installed ESP32 core.
+5. **Open the sketch:**
    - **File → Open** → select `firmware/MotoLaunch_ESP32/MotoLaunch_ESP32.ino`.
-5. **Select the board and port:**
+   - The website files to upload are already in `firmware/MotoLaunch_ESP32/data/`
+     (a synced deployment copy of `index.html`, `css/`, `js/`, `assets/images/`).
+   - **After editing the root website**, re-copy `index.html`, `css/*`, `js/*` and
+     `assets/images/moto-launch-logo.png` into `firmware/MotoLaunch_ESP32/data/`
+     before uploading the filesystem.
+6. **Select the board and port:**
    - **Tools → Board → esp32 → ESP32 Dev Module**
-   - **Tools → Port** → select the COM port (Windows) or `/dev/cu.usbserial-*` (macOS/Linux) for your ESP32.
-   - If the port does not appear, hold the ESP32 **BOOT** button while connecting USB, or install the USB-to-UART driver (CP210x / CH340).
-6. **Upload:** click the **Upload** (→) button. If upload fails, hold **BOOT** during upload.
-7. **Verify:**
-   - Open **Tools → Serial Monitor** at `115200` baud to see the AP credentials and IP.
-   - On your phone or computer, connect to Wi-Fi network `MotoLaunch-Pro-Set1` with password `moto12345`.
-   - Open `http://192.168.4.1` for the read-only dashboard, or `http://192.168.4.1/api/status` for JSON.
-8. **Customize (optional):** edit `AP_SSID` and `AP_PASSWORD` near the top of the `.ino` file (WPA2 password must be at least 8 characters).
+   - **Tools → Port** → select the COM port (Windows) or `/dev/cu.usbserial-*` (macOS/Linux).
+   - If the port does not appear, hold **BOOT** while connecting USB, or install the USB-to-UART driver (CP210x / CH340).
+7. **Upload the sketch and the filesystem:**
+   - Click **Upload** (→) for `MotoLaunch_ESP32.ino`. If upload fails, hold **BOOT** during upload.
+   - Then run **Tools → ESP32 LittleFS Uploader** to upload the `data/` folder.
+8. **Verify:**
+   - Open **Tools → Serial Monitor** at `115200` baud to confirm `LittleFS: OK`, AP `QuickShifter_Pro`, IP `192.168.4.1`.
+   - Connect your phone/computer to Wi-Fi `QuickShifter_Pro` / `12345678`.
+   - Open **http://192.168.4.1** — the modern dashboard should show `CONNECTED — /status (v3 BENCH)` and real PC817 RPM in **Device RPM (real)**, clearly separate from **SIMULATED RPM**.
+   - **http://192.168.4.1/status** returns the v3-compatible JSON.
 
 ## Existing system compatibility audit
 
@@ -175,14 +180,15 @@ the original source (SHA-256 `B014842D579005E3896ED6C119DA298B53A861EB9D669500FB
 Empty `v2\v2.ino` and `v1dashboard\v1dashboard.ino` files also exist outside this repository.
 No `.h`, `.cpp`, `platformio.ini`, or `sketch.yaml` files exist.
 
-| Area | Original system (`MotoLaunchPro_Bench.ino`) | Modern diagnostic sketch (`MotoLaunch_ESP32.ino`) |
+| Area | Original system (`MotoLaunchPro_Bench.ino`) | Derived local bridge (`MotoLaunch_ESP32.ino`) |
 |---|---|---|
 | Board | ESP32 development module (Arduino IDE, ESP32 Dev Module assumed) | ESP32 Dev Module |
-| Dependencies | ESP32 core built-ins only: `WiFi.h`, `WebServer.h`, `Preferences.h` | ESP32 core built-ins only: `WiFi.h`, `WebServer.h` |
-| Wi-Fi AP | `QuickShifter_Pro` / `12345678`, default `192.168.4.1` | `MotoLaunch-Pro-Set1` / `moto12345`, `192.168.4.1` |
-| Read-only endpoint | `GET /status` → `{rpm, cutting, armed, safe, launchBtn}` (real PC817 RPM) | `GET /api/status` → device status + `SIMULATED` RPM |
+| Dependencies | ESP32 core built-ins only: `WiFi.h`, `WebServer.h`, `Preferences.h` | ESP32 core built-ins only: `WiFi.h`, `WebServer.h`, `LittleFS.h` |
+| Wi-Fi AP | `QuickShifter_Pro` / `12345678`, default `192.168.4.1` | `QuickShifter_Pro` / `12345678`, `192.168.4.1` (preserved) |
+| Read-only endpoint | `GET /status` → `{rpm, cutting, armed, safe, launchBtn}` (real PC817 RPM) | Same `/status` schema + extended `/api/status` |
 | Control endpoints | `/save`, `/test`, `/launch_test`, `/audible`, `/safe`, `/stop` | None (non-GET returns 405) |
-| GPIO | 16/17 relays, 26 shift, 25 launch, 27 PC817 pulser | None configured |
+| GPIO | 16/17 relays, 26 shift, 25 launch, 27 PC817 pulser | Same pin numbers: 27/26/25 read-only; 16/17 forced OFF only |
+| Website hosting | Inline legacy HTML at `/` | Modern website from LittleFS `data/` at `/` |
 
 Hardware-control behavior, GPIO assignments, and NVS tuning parameters of the
 original firmware are documented separately in
@@ -204,8 +210,8 @@ new diagnostic sketch.
 
 `js/device-link.js` adds optional, strictly read-only diagnostic connectivity:
 
-- **Auto-detect:** tries `GET /status` (legacy) first, then `GET /api/status`
-  (new diagnostic sketch). No other endpoints are ever requested.
+- **Auto-detect:** tries `GET /status` (original v3 schema) first, then
+  `GET /api/status` (extended). No other endpoints are ever requested.
 - **Real vs simulated separation:** real PC817 RPM from legacy `/status` is
   shown as `Device RPM (real)` with source `DEVICE (/status)`; the tachometer
   and history chart remain explicitly `SIMULATED` and never mix with device data.
@@ -216,9 +222,10 @@ new diagnostic sketch.
 - **Offline handling:** all device readings show `--` when unavailable; no
   invented values, no fake connection indicator.
 
-To see real device data, upload the modern website files into the ESP32 web
-server (or serve them alongside `/status`) and connect to the ESP32 Wi-Fi AP.
-On GitHub Pages, the site remains a standalone offline-first preview.
+To see real device data, upload the derived local bridge sketch and its
+LittleFS `data/` folder to your ESP32 and connect to `QuickShifter_Pro` at
+`http://192.168.4.1`. On GitHub Pages, the site remains a standalone
+offline-first preview.
 
 ## GitHub Pages deployment
 
@@ -274,7 +281,8 @@ when served same-origin by the legacy firmware, but the website:
   cannot fetch `http://192.168.4.1` due to CORS and mixed-content rules.
 - The read-only device link requires the website to be served by the ESP32
   itself (same-origin) to display real `/status` RPM.
-- The `MotoLaunch_ESP32.ino` diagnostic sketch uses simulated RPM only.
+- The derived local bridge reads real PC817 RPM on GPIO 27 but does not read battery voltage, temperature, or other vehicle sensors (shown as `--`).
+- LittleFS upload requires an ESP32 LittleFS uploader plugin or `mklittlefs`; the `data/` folder is a deployment copy that must be re-synced after editing the root website.
 - Session history and preferences persist only in the browser's LocalStorage (clearing site data removes them).
 - CSV export contains simulated samples only.
 - No user accounts or cloud sync.

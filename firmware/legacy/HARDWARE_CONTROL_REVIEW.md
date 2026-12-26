@@ -73,9 +73,9 @@ on the new diagnostic sketch). It never issues any control or tuning request.
 
 ## Compatibility considerations
 
-- The legacy AP (`QuickShifter_Pro`) and the new diagnostic sketch AP
-  (`MotoLaunch-Pro-Set1`) both use port 80 on `192.168.4.1`; they cannot run
-  simultaneously on one ESP32.
+- The legacy firmware and the derived read-only local bridge both use AP
+  `QuickShifter_Pro` on port 80 at `192.168.4.1`; they cannot run
+  simultaneously on one ESP32 (choose one to flash).
 - The legacy `/status` JSON schema and the new `/api/status` schema differ; the
   website auto-detects both by response shape.
 - Neither firmware sends CORS headers. A page served from GitHub Pages
