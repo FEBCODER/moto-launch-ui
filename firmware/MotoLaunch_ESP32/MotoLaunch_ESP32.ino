@@ -21,6 +21,7 @@
   AP:     QuickShifter_Pro / 12345678  ->  192.168.4.1
   Read:   GET /status  (v3-compatible) and GET /api/status (extended)
   Site:   GET /        (LittleFS data/ folder)
+  Portal: Captive portal — phones auto-open http://192.168.4.1 on joining Wi-Fi
   ============================================================================
 */
 
@@ -31,6 +32,7 @@
 #include <Arduino.h>
 #include <WiFi.h>
 #include <WebServer.h>
+#include <DNSServer.h>
 #include <LittleFS.h>
 
 // ---------------------------------------------------------------------------
@@ -65,6 +67,7 @@ static const IPAddress AP_SUBNET(255, 255, 255, 0);
 // Runtime state (read-only measurements)
 // ---------------------------------------------------------------------------
 WebServer server(80);
+DNSServer dnsServer;
 
 volatile unsigned long lastPulseUs     = 0;
 volatile unsigned long pulseIntervalUs = 0;
@@ -167,6 +170,12 @@ void handleApiStatus() {
   server.send(200, "application/json", json);
 }
 
+void redirectToPortal() {
+  server.sendHeader("Cache-Control", "no-store");
+  server.sendHeader("Location", "http://192.168.4.1/");
+  server.send(302, "text/plain", "Redirect to Moto-Launch Pro dashboard");
+}
+
 void handleNotFound() {
   if (server.method() != HTTP_GET) {
     server.sendHeader("Cache-Control", "no-store");
@@ -174,7 +183,17 @@ void handleNotFound() {
                 F("{\"error\":\"READ-ONLY: no control or tuning commands accepted\"}"));
     return;
   }
-  serveStatic(server.uri());
+
+  const String& uri = server.uri();
+  // Missing website assets must stay 404 (never redirect HTML into CSS/JS/image requests)
+  if (uri.startsWith("/css/") || uri.startsWith("/js/") ||
+      uri.startsWith("/assets/") || uri == "/favicon.ico") {
+    server.send(404, "text/plain", "Not found");
+    return;
+  }
+
+  // Captive-portal redirect: any other unknown host/path opens the dashboard
+  redirectToPortal();
 }
 
 // ---------------------------------------------------------------------------
@@ -206,8 +225,23 @@ void setup() {
   WiFi.softAPConfig(AP_IP, AP_GATEWAY, AP_SUBNET);
   WiFi.softAP(AP_SSID, AP_PASSWORD);
 
+  // Captive portal: catch-all DNS -> AP IP + DHCP portal URL advertisement
+  dnsServer.setTTL(5);
+  bool dnsOk = dnsServer.start(53, "*", AP_IP);
+  WiFi.AP.enableDhcpCaptivePortal();
+
   server.on("/status", HTTP_GET, handleStatus);
   server.on("/api/status", HTTP_GET, handleApiStatus);
+
+  // OS captive-portal detection probes -> redirect to the dashboard
+  server.on("/generate_204", HTTP_GET, redirectToPortal);   // Android / Chrome
+  server.on("/gen_204", HTTP_GET, redirectToPortal);        // Android
+  server.on("/hotspot-detect.html", HTTP_GET, redirectToPortal); // Apple
+  server.on("/library/test/success.html", HTTP_GET, redirectToPortal); // Apple
+  server.on("/ncsi.txt", HTTP_GET, redirectToPortal);       // Windows
+  server.on("/connecttest.txt", HTTP_GET, redirectToPortal);// Windows
+  server.on("/redirect", HTTP_GET, redirectToPortal);
+
   server.onNotFound(handleNotFound);
   server.begin();
 
@@ -217,6 +251,7 @@ void setup() {
   Serial.print(F("Website: http://192.168.4.1  (LittleFS: "));
   Serial.print(fsOk ? F("OK") : F("MISSING"));
   Serial.println(F(")"));
+  Serial.print(F("Portal:  ")); Serial.println(dnsOk ? F("ACTIVE (auto-open)") : F("FAILED"));
   Serial.println(F("Status:  http://192.168.4.1/status"));
   Serial.println(F("READ-ONLY — relays forced OFF, no ignition or launch control"));
 }

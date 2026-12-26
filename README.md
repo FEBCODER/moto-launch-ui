@@ -132,6 +132,7 @@ The original v3 firmware remains **unchanged** at
 ### What the local bridge provides
 
 - Wi-Fi AP (preserved): SSID `QuickShifter_Pro`, password `12345678`, IP `192.168.4.1`
+- **Captive portal:** catch-all DNS on port 53 + DHCP portal URL + HTTP 302 redirects, so phones and laptops automatically open `http://192.168.4.1` when they join the AP (Android, iOS, Windows)
 - Preserved GPIO inputs: `27` PC817 pulser (FALLING ISR), `26` shift switch, `25` 2-step button (all read-only)
 - `GET /status` — **v3-compatible**: `{"rpm":…,"cutting":0,"armed":0,"safe":1,"launchBtn":…}` (real PC817 RPM)
 - `GET /api/status` — extended read-only JSON with Wi-Fi info and `"--"` for unavailable sensors
@@ -168,8 +169,8 @@ The original v3 firmware remains **unchanged** at
    - Then run **Tools → ESP32 LittleFS Uploader** to upload the `data/` folder.
 8. **Verify:**
    - Open **Tools → Serial Monitor** at `115200` baud to confirm `LittleFS: OK`, AP `QuickShifter_Pro`, IP `192.168.4.1`.
-   - Connect your phone/computer to Wi-Fi `QuickShifter_Pro` / `12345678`.
-   - Open **http://192.168.4.1** — the modern dashboard should show `CONNECTED — /status (v3 BENCH)` and real PC817 RPM in **Device RPM (real)**, clearly separate from **SIMULATED RPM**.
+   - Connect your phone/computer to Wi-Fi `QuickShifter_Pro` / `12345678` — the **captive portal should automatically open** the dashboard (if not, open `http://192.168.4.1` manually).
+   - The modern dashboard should show `CONNECTED — /status (v3 BENCH)` and real PC817 RPM in **Device RPM (real)**, clearly separate from **SIMULATED RPM**.
    - **http://192.168.4.1/status** returns the v3-compatible JSON.
 
 ## Existing system compatibility audit
