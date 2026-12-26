@@ -110,6 +110,11 @@ def main():
     except UnicodeDecodeError:
         src = raw.decode("cp1252")
 
+    # Strip BOM / zero-width characters that break the Arduino compiler
+    # ("'\ufeff' does not name a type")
+    for ch in ("\ufeff", "\u200b", "\u200c", "\u200d"):
+        src = src.replace(ch, "")
+
     if "PASTE_YOUR_BASE64_HERE" in src:
         sys.exit("Source still contains PASTE_YOUR_BASE64_HERE - fix template first.")
 
